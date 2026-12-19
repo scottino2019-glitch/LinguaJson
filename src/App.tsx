@@ -665,6 +665,7 @@ export default function App() {
         onSelectLessonFromManifest={(item) => loadLessonFromFile(item.file)}
         onSelectCustomLesson={(lesson) => startLesson(lesson)}
         onUploadJson={handleUploadCustomLesson}
+        onDeleteCustomLesson={handleDeleteCustomLesson}
         onClose={() => setIsSelectorOpen(false)}
       />
 
