@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { LessonManifestItem, LessonPackage } from '../types';
-import { BookOpen, Upload, Search, X, Check, FileJson, Sparkles, Filter, ChevronRight } from 'lucide-react';
+import { BookOpen, Upload, Search, X, Check, FileJson, Sparkles, Filter, ChevronRight, Trash2 } from 'lucide-react';
 import { validateLessonJson } from '../utils/jsonValidator';
 
 interface LessonSelectorProps {
@@ -11,6 +11,7 @@ interface LessonSelectorProps {
   onSelectLessonFromManifest: (item: LessonManifestItem) => void;
   onSelectCustomLesson: (lesson: LessonPackage) => void;
   onUploadJson: (lesson: LessonPackage) => void;
+  onDeleteCustomLesson?: (lessonId: string) => void;
   onClose: () => void;
 }
 
@@ -22,6 +23,7 @@ export const LessonSelector: React.FC<LessonSelectorProps> = ({
   onSelectLessonFromManifest,
   onSelectCustomLesson,
   onUploadJson,
+  onDeleteCustomLesson,
   onClose
 }) => {
   const [filterLang, setFilterLang] = useState<string>('all');
@@ -272,8 +274,21 @@ export const LessonSelector: React.FC<LessonSelectorProps> = ({
                             {lesson.level || 'Personalizzata'}
                           </span>
                         </div>
-                        <span className="text-xs text-stone-500 font-mono font-medium">
-                          {lesson.exercises?.length || 0} esercizi
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-xs text-stone-500 font-mono font-medium">
+                            {lesson.exercises?.length || 0} esercizi
+                          </span>
+                          {onDeleteCustomLesson && (
+                            <span
+                              role="button"
+                              aria-label={`Cancella ${lesson.title}`}
+                              title="Cancella questa lezione caricata"
+                              onClick={(e) => { e.stopPropagation(); onDeleteCustomLesson(lesson.id); }}
+                              className="p-1 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </span>
+                          )}
                         </span>
                       </div>
                       <h5 className="font-bold text-stone-900 mt-2 text-base group-hover:text-amber-800 transition-colors">
