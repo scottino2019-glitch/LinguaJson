@@ -15,7 +15,7 @@ import { ListeningExercise } from './components/ListeningExercise';
 import { WritingExercise } from './components/WritingExercise';
 import { FillBlankExercise } from './components/FillBlankExercise';
 import { soundEffects } from './utils/audio';
-import { BookOpen, Upload, Code2, AlertCircle, Loader2, Sparkles, ChevronRight, ArrowRight, SkipForward } from 'lucide-react';
+import { BookOpen, Upload, Code2, AlertCircle, Loader2, Sparkles, ChevronRight, ArrowRight, SkipForward, Trash2 } from 'lucide-react';
 
 const STATS_STORAGE_KEY = 'linguajson_stats_v1';
 const CUSTOM_LESSONS_KEY = 'linguajson_custom_lessons_v1';
@@ -261,6 +261,14 @@ export default function App() {
     startLesson(lesson);
   };
 
+  const handleDeleteCustomLesson = (lessonId: string) => {
+    const updated = customLessons.filter(l => l.id !== lessonId);
+    setCustomLessons(updated);
+    try {
+      localStorage.setItem(CUSTOM_LESSONS_KEY, JSON.stringify(updated));
+    } catch {}
+  };
+
   const handleReviewMistakes = () => {
     if (!currentLesson || incorrectExercises.length === 0) return;
     const mistakesLesson: LessonPackage = {
@@ -369,7 +377,18 @@ export default function App() {
                       <p className={`text-sm font-bold truncate ${isActive ? 'text-indigo-900' : 'text-gray-800'}`}>
                         {item.title}
                       </p>
-                      <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-mono">Custom</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-mono">Custom</span>
+                        <button
+                          type="button"
+                          aria-label={`Cancella ${item.title}`}
+                          title="Cancella questa lezione caricata"
+                          onClick={(e) => { e.stopPropagation(); handleDeleteCustomLesson(item.id); }}
+                          className="p-1 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
                     </div>
                     <p className={`text-[11px] uppercase font-bold mt-1 tracking-wider ${
                       isActive ? 'text-indigo-600' : 'text-gray-400'
